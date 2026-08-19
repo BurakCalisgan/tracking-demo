@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [tracking-demo]
+  order-service:
+    build: ${PROJECT_ROOT:-../..}/microservices/order-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orders
+      SPRING_DATASOURCE_USERNAME: orders
+      SPRING_DATASOURCE_PASSWORD: orders
+      PAYMENT_SERVICE_URL: http://payment-service:8081
+      OTLP_TRACES_ENDPOINT: http://host.docker.internal:4318/v1/traces
+      OTLP_METRICS_ENDPOINT: http://host.docker.internal:4318/v1/metrics
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["8080:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [tracking-demo]
+  payment-service:
+    build: ${PROJECT_ROOT:-../..}/microservices/payment-service
+    environment:
+      OTLP_TRACES_ENDPOINT: http://host.docker.internal:4318/v1/traces
+      OTLP_METRICS_ENDPOINT: http://host.docker.internal:4318/v1/metrics
+    ports: ["8081:8081"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [tracking-demo]
+networks:
+  tracking-demo:
+    name: tracking-demo
+volumes:
+  postgres-data:

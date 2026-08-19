@@ -1,0 +1,15 @@
+apiVersion: v1alpha1
+kind: Installation
+metadata:
+  name: signoz
+spec:
+  deployment:
+    flavor: compose
+    mode: docker
+  patches:
+    # Foundry exposes SigNoz on 8080 by default; order-service owns that port here.
+    - target: "deployment/compose.yaml"
+      operations:
+        - op: replace
+          path: /services/signoz-signoz-0/ports/0
+          value: "3301:8080"

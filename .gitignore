@@ -1,0 +1,7 @@
+**/target/
+.idea/
+*.iml
+.DS_Store
+apm/signoz/pours/
+apm/signoz/casting.yaml.lock
+apm/signoz/.env
