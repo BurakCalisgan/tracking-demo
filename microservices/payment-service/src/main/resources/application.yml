@@ -17,6 +17,8 @@ management:
   opentelemetry:
     resource-attributes:
       service.name: payment-service
+      service.namespace: tracking-demo
+      team.name: team-b
       deployment.environment: demo
     tracing:
       export:

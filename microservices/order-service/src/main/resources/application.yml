@@ -26,6 +26,8 @@ management:
   opentelemetry:
     resource-attributes:
       service.name: order-service
+      service.namespace: tracking-demo
+      team.name: team-a
       deployment.environment: demo
     tracing:
       export:
